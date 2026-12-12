@@ -280,5 +280,11 @@
    },
    "ui_msg": {
       "message": "Se solicita una ventana emergente para"
+   },
+   "ui_button_close_value": {
+       "message": "cerrar"
+   },
+   "ui_button_close": {
+       "message": "Cierra esta notificacion"
    }
 }
