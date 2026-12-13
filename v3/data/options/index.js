@@ -29,7 +29,8 @@ async function restore(defaults = false) {
     'block-page-redirection', 'block-page-redirection-same-origin',
     'block-page-redirection-hostnames', 'block-automated-redirection',
     'top-hosts', 'protocols', 'silent', 'default-action',
-    'whitelist-mode', 'immediate-action', 'rules', 'placement', 'scope', 'width'
+    'whitelist-mode', 'immediate-action', 'rules', 'placement', 'scope', 'width',
+    'respect-user-command'
   ]);
 
   document.getElementById('rules').value = JSON.stringify(prefs.rules, undefined, '  ');
@@ -41,6 +42,7 @@ async function restore(defaults = false) {
   document.getElementById('domain').checked = prefs.domain;
   document.getElementById('simulate-allow').checked = prefs['simulate-allow'];
   document.getElementById('focus-popup').checked = prefs['focus-popup'];
+  document.getElementById('respect-user-command').checked = prefs['respect-user-command'];
   document.getElementById('faqs').checked = prefs.faqs;
   document.getElementById('block-page-redirection').checked = prefs['block-page-redirection'];
   document.getElementById('block-page-redirection-same-origin').checked = prefs['block-page-redirection-same-origin'];
@@ -105,6 +107,7 @@ async function save() {
     'domain': document.getElementById('domain').checked,
     'simulate-allow': document.getElementById('simulate-allow').checked,
     'focus-popup': document.getElementById('focus-popup').checked,
+    'respect-user-command': document.getElementById('respect-user-command').checked,
     'faqs': document.getElementById('faqs').checked,
     'block-page-redirection': document.getElementById('block-page-redirection').checked,
     'block-page-redirection-same-origin': document.getElementById('block-page-redirection-same-origin').checked,

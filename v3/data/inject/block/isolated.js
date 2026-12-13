@@ -74,6 +74,7 @@ const prefs = window.prefs = new Proxy({}, {
 /* is enabled */
 try { // SVG documents
   port.dataset.enabled = true;
+  port.dataset.userCommand = true;
 }
 catch (e) {}
 config.changed(ps => {
@@ -84,6 +85,17 @@ config.changed(ps => {
   // pipeline (rules, default-action) keeps running either way
   if (ps.issue && scope.container) {
     scope.container.style.display = ps.issue.newValue ? '' : 'none';
+  }
+});
+
+/* respect the user's explicit new-tab command (ctrl/cmd + click, middle click) */
+const userCommand = {'respect-user-command': true};
+config.update(userCommand).then(() => {
+  port.dataset.userCommand = userCommand['respect-user-command'];
+});
+config.changed(ps => {
+  if (ps['respect-user-command']) {
+    port.dataset.userCommand = ps['respect-user-command'].newValue;
   }
 });
 

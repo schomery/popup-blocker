@@ -33,6 +33,7 @@ const config = {
   'block-page-redirection-hostnames': [],
   'block-page-redirection-same-origin': true,
   'target': true,
+  'respect-user-command': true, // allow JS-opened popups triggered by ctrl/cmd + click or middle click
   'version': null,
   'faqs': true,
   'last-update': 0,

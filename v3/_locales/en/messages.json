@@ -149,6 +149,9 @@
   "options_item50": {
     "message": "Block automated page redirections without user interaction"
   },
+  "options_item51": {
+    "message": "Respect explicit new-tab commands (Ctrl/⌘ + click and middle-click)"
+  },
   "options_sync": {
     "message": "Sync this Preference"
   },

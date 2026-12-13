@@ -90,6 +90,34 @@
     };
     const protected = new WeakMap(); // keep reference of all protected window objects
 
+    /*
+      user gesture tracking; the last trusted click of each window is recorded.
+      A fresh modified click (ctrl/cmd or middle button) is the user's explicit
+      "open in a new tab" command. A JS-triggered window.open (or a.click/form.submit)
+      that directly responds to this command must not be blocked.
+    */
+    const GESTURE_TIMEOUT = 1000;
+    const Now = Date.now; // captured early; the page must not be able to alter the clock
+    const gestures = new WeakMap(); // window -> {t, mod} of the last trusted click
+    const trackGesture = e => {
+      if (e.isTrusted) {
+        gestures.set(e.currentTarget, {
+          t: Now(),
+          mod: e.ctrlKey || e.metaKey || e.button === 1
+        });
+      }
+    };
+    /* is this call the direct response to the user's new-tab command? */
+    const isUserCommand = w => {
+      console.log(port.dataset.userCommand, w);
+
+      if (port.dataset.userCommand === 'false') {
+        return false;
+      }
+      const g = gestures.get(w);
+      return Boolean(g && g.mod && Now() - g.t < GESTURE_TIMEOUT);
+    };
+
     /* blocker */
     const blocker = {};
 
@@ -124,16 +152,32 @@
       const d = w.document;
       protected.set(w);
 
+      /* track the user's new-tab command; window-level listeners survive document.open() */
+      if (gestures.has(w) === false) {
+        gestures.set(w, null);
+        w.addEventListener('mousedown', trackGesture, true);
+        w.addEventListener('click', trackGesture, true);
+        w.addEventListener('auxclick', trackGesture, true);
+      }
+
       /* overwrites */
       const {HTMLAnchorElement, HTMLFormElement} = w;
       HTMLAnchorElement.prototype.click = new Proxy(HTMLAnchorElement.prototype.click, {
         apply(target, self, args) {
+          // respect the user's explicit new-tab command (ctrl/cmd + click or middle click)
+          if (isUserCommand(w)) {
+            return Reflect.apply(target, self, args);
+          }
           const {block} = policy('dynamic.a.click', self);
           return block ? undefined : Reflect.apply(target, self, args);
         }
       });
       HTMLAnchorElement.prototype.dispatchEvent = new Proxy(HTMLAnchorElement.prototype.dispatchEvent, {
         apply(target, self, args) {
+          // respect the user's explicit new-tab command (ctrl/cmd + click or middle click)
+          if (isUserCommand(w)) {
+            return Reflect.apply(target, self, args);
+          }
           const ev = args[0];
 
           // do not block on CustomEvents dispatched on "a" element that are not typed "click"
@@ -149,12 +193,20 @@
       });
       HTMLFormElement.prototype.submit = new Proxy(HTMLFormElement.prototype.submit, {
         apply(target, self, args) {
+          // respect the user's explicit new-tab command (ctrl/cmd + click or middle click)
+          if (isUserCommand(w)) {
+            return Reflect.apply(target, self, args);
+          }
           const {block} = policy('dynamic.form.submit', self);
           return block ? false : Reflect.apply(target, self, args);
         }
       });
       HTMLFormElement.prototype.dispatchEvent = new Proxy(HTMLFormElement.prototype.dispatchEvent, {
         apply(target, self, args) {
+          // respect the user's explicit new-tab command (ctrl/cmd + click or middle click)
+          if (isUserCommand(w)) {
+            return Reflect.apply(target, self, args);
+          }
           const {block} = policy('dynamic.form.dispatch', self);
           return block ? false : Reflect.apply(target, self, args);
         }
@@ -254,6 +306,11 @@
           // do not block if window is opened inside a frame
           const name = args[1];
           if (name && typeof name === 'string' && frames[name]) {
+            return Reflect.apply(target, self, args);
+          }
+
+          // respect the user's explicit new-tab command (ctrl/cmd + click or middle click)
+          if (isUserCommand(self)) {
             return Reflect.apply(target, self, args);
           }
 
