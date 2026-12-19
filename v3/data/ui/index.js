@@ -115,7 +115,7 @@ function onClick(e) {
             chrome.runtime.sendMessage(msg);
 
             target.confirm = false;
-            target.value = chrome.i18n.getMessage('ui_button_trust_value');
+            target.querySelector('.label').textContent = chrome.i18n.getMessage('ui_button_trust_value');
             requestSize();
           }
           else {
@@ -123,10 +123,10 @@ function onClick(e) {
 
             target.timeout = setTimeout(() => {
               target.confirm = false;
-              target.value = chrome.i18n.getMessage('ui_button_trust_value');
+              target.querySelector('.label').textContent = chrome.i18n.getMessage('ui_button_trust_value');
               requestSize();
             }, 3000);
-            target.value = chrome.i18n.getMessage('ui_button_trust_confirm');
+            target.querySelector('.label').textContent = chrome.i18n.getMessage('ui_button_trust_confirm');
             requestSize();
 
             return;
@@ -152,7 +152,13 @@ document.addEventListener('click', onClick);
 
 const doTimer = (div, button, countdown) => {
   button.dataset.default = true;
-  const label = button.value;
+
+  let counter = button.querySelector('.countdown');
+  if (!counter) {
+    counter = document.createElement('span');
+    counter.className = 'countdown';
+    button.append(counter);
+  }
   const id = window.setInterval(() => {
     // skip when mouse is over
     if (div.dataset.hover === 'true') {
@@ -160,7 +166,7 @@ const doTimer = (div, button, countdown) => {
     }
     countdown -= 1;
     if (countdown) {
-      button.value = label + ` (${countdown})`;
+      counter.textContent = `(${countdown})`;
       requestSize();
     }
     else {
@@ -168,7 +174,7 @@ const doTimer = (div, button, countdown) => {
       button.click();
     }
   }, 1000);
-  button.value = label + ` (${countdown})`;
+  counter.textContent = `(${countdown})`;
 };
 const onPopupRequest = async request => {
   const tag = request.href && request.href !== 'about:blank' ? request.href : request.id;
@@ -286,7 +292,8 @@ const onPopupRequest = async request => {
     [...clone.querySelectorAll('[data-i18n]')].forEach(e => {
       e[e.dataset.i18nValue || 'title'] = chrome.i18n.getMessage(e.dataset.i18n);
       if (e.type === 'button') {
-        e.value = chrome.i18n.getMessage(e.dataset.i18n + '_value');
+        const label = e.querySelector('.label') || e;
+        label.textContent = chrome.i18n.getMessage(e.dataset.i18n + '_value');
       }
     });
     // hide on timeout

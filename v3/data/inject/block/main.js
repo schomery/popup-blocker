@@ -109,8 +109,6 @@
     };
     /* is this call the direct response to the user's new-tab command? */
     const isUserCommand = w => {
-      console.log(port.dataset.userCommand, w);
-
       if (port.dataset.userCommand === 'false') {
         return false;
       }

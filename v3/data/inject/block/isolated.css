@@ -5,7 +5,7 @@
     color-scheme: light !important;
     position: fixed !important;
     width: var(--width, 420px) !important;
-    max-width: 80vw !important;
+    max-width: calc(100% - 10px) !important;
     height: var(--height, 65px) !important;
     background: transparent !important;
     border-radius: 0 !important;

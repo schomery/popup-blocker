@@ -1,10 +1,16 @@
 :root {
   --gap: 5px;
+  --target-size: 24px;
   --fg: #000;
   --bg: #fff19d;
   --bd: #ebde8f;
   --bda: #ebb28f;
   --bt: #fffadd;
+}
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
 }
 body {
   margin: 0;
@@ -16,22 +22,48 @@ body {
   height: fit-content;
 }
 
-input[type=button] {
+button {
   color: var(--fg);
   border: none;
   padding: 5px;
+  font: inherit;
   font-size: 11px;
   outline: none;
   cursor: pointer;
   background-color: white;
+  box-sizing: border-box;
+  min-inline-size: var(--target-size);
+  min-block-size: var(--target-size);
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  white-space: nowrap;
+  overflow: hidden;
 }
-input[type=button]:focus {
+button > .label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+button > .countdown {
+  flex: none;
+  pointer-events: none;
+}
+button:focus {
   border-color: transparent;
   box-shadow: 0 0 0 2px var(--bda);
   z-index: 2;
 }
-input[type=button][data-default=true] {
+button[data-default=true] {
   font-weight: 500;
+}
+button[data-cmd="popup-close"] {
+  font-size: 14px;
+  line-height: 1;
 }
 #container {
   display: flex;
@@ -61,16 +93,21 @@ input[type=button][data-default=true] {
   border-left-color: var(--bda);
 }
 .ppblocker-div > div {
-  display: grid;
-  grid-template-columns: 1fr min-content;
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--gap) * 2);
+  min-width: 0;
+}
+.ppblocker-div > div > button:first-of-type {
+  flex: 0 1 auto;
+  margin-right: auto;
 }
 .ppblocker-div > div > div {
   display: flex;
+  flex: 0 1 auto;
   gap: 1px;
+  min-width: 0;
   background-color: var(--bd);
-}
-.ppblocker-div > div > input[type=button]:first-of-type {
-  justify-self: start;
 }
 .ppblocker-div > p {
   white-space: nowrap;
@@ -97,10 +134,6 @@ input[type=button][data-default=true] {
 }
 .ppblocker-div[data-badge="1"]::before {
   display: none;
-}
-.ppblocker-div:not([data-page=true]) div {
-  grid-template-columns: repeat(3, min-content);
-  justify-content: end;
 }
 .ppblocker-div:not([data-page=true]) [data-cmd="white-list"],
 .ppblocker-div:not([data-page=true]) [data-cmd="popup-redirect"],
